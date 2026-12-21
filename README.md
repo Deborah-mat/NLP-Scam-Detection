@@ -62,6 +62,8 @@ Random seeds are fixed in the notebook (part 0.2) so the results can be reproduc
 Details: `reports/results_summary.csv`, `reports/results_per_run.csv`, `reports/results_robustness.csv`,
 and the comparison with the literature in `reports/comparison_literature.csv` and
 `reports/results_reproduction_mahmud2024.csv` (notebook parts 15 and 16).
+The effect of the duplicates on the scores (about 0.02 of F1) is measured in part 15.2.1:
+`reports/results_reproduction_no_duplicates.csv`.
 
 ## References
 
@@ -73,7 +75,7 @@ Literature and data used in this project (also cited in the notebook, part 15):
 2. T. Mahmud, M. A. H. Prince, M. H. Ali, M. S. Hossain, K. Andersson (2024).
    *Enhancing Cybersecurity: Hybrid Deep Learning Approaches to Smishing Attack Detection*.
    Systems 12(11):490. https://doi.org/10.3390/systems12110490
-   (closest work: same dataset, same binary task, LSTM and BiLSTM; we reproduce their protocol in part 15.2)
+   (closest work: same dataset, same binary task, LSTM and BiLSTM; approximate reproduction of their protocol in part 15.2)
 3. M. L. Munoz, M. F. Islam (2025). *Deep Learning Approaches for Multi-Class Classification of Phishing Text Messages*.
    Journal of Cybersecurity and Privacy 5(4):102. https://doi.org/10.3390/jcp5040102
    (used for the 3-class task, part 15.4)
