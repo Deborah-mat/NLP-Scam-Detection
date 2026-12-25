@@ -1,0 +1,6 @@
+,precision,precision,recall,recall,f1,f1,pr_auc,pr_auc
+,mean,std,mean,std,mean,std,mean,std
+model,,,,,,,,
+BiLSTM,0.9751,0.0129,0.9227,0.0454,0.9475,0.0206,0.9874,0.0017
+LSTM,0.9769,0.0117,0.9507,0.0252,0.9634,0.0121,0.9927,0.002
+TF-IDF+LR,0.9787,,0.92,,0.9485,,0.9903,
