@@ -25,9 +25,10 @@ NLP-Scam-Detection/
 
 ## Dataset
 
-Mendeley "SMS Phishing Dataset for Machine Learning and Pattern Recognition" (Mishra & Soni, 2023):
+* Mendeley "SMS Phishing Dataset for Machine Learning and Pattern Recognition" (Mishra & Soni, 2023):
 5,971 English SMS labelled ham / spam / smishing. The file is stored in `data/raw/dataset_mendeley.csv`
 (source: https://data.mendeley.com/datasets/f45bkkt8pr/1).
+* External test set: Smishtank (https://smishtank.com/dataset), 1,062 scam messages. It is not included in this repository because it contains personal data (phone numbers, e-mail addresses) and its terms of use do not grant permission to redistribute it. Download it from the site and place it at `data/raw/smishtank.csv` to run part 11.2 of the notebook.
 
 ## Installation
 
