@@ -30,6 +30,8 @@ NLP-Scam-Detection/
 (source: https://data.mendeley.com/datasets/f45bkkt8pr/1).
 * External test set: Smishtank (https://smishtank.com/dataset), 1,062 scam messages. It is not included in this repository because it contains personal data (phone numbers, e-mail addresses) and its terms of use do not grant permission to redistribute it. Download it from the site and place it at `data/raw/smishtank.csv` to run part 11.2 of the notebook.
 
+* External test set: Smishtank (https://smishtank.com/dataset), 1,062 scam messages. It is not included in this repository because it contains personal data (phone numbers, e-mail addresses) and its terms of use do not grant permission to redistribute it. Download it from the site and place it at `data/raw/smishtank.csv` to run part 11.2 of the notebook.
+
 ## Installation
 
 ```bash
@@ -57,13 +59,13 @@ Random seeds are fixed in the notebook (part 0.2) so the results can be reproduc
 | Model | Precision | Recall | F1 | PR-AUC |
 |---|---|---|---|---|
 | TF-IDF + LR | 0.979 | 0.920 | 0.949 | 0.990 |
-| LSTM | 0.977 ± 0.012 | 0.951 ± 0.025 | 0.963 ± 0.012 | 0.993 ± 0.002 |
-| BiLSTM | 0.975 ± 0.013 | 0.923 ± 0.045 | 0.948 ± 0.021 | 0.987 ± 0.002 |
+| LSTM | 0.979 ± 0.013 | 0.943 ± 0.017 | 0.961 ± 0.011 | 0.992 ± 0.002 |
+| BiLSTM | 0.967 ± 0.012 | 0.943 ± 0.017 | 0.955 ± 0.004 | 0.988 ± 0.005 |
 
 Details: `reports/results_summary.csv`, `reports/results_per_run.csv`, `reports/results_robustness.csv`,
 and the comparison with the literature in `reports/comparison_literature.csv` and
 `reports/results_reproduction_mahmud2024.csv` (notebook parts 15 and 16).
-The effect of the duplicates on the scores (about 0.02 of F1) is measured in part 15.2.1:
+The effect of the duplicates on the scores (about 0.015-0.02 of F1) is measured in part 15.2.1:
 `reports/results_reproduction_no_duplicates.csv`.
 
 ## References
