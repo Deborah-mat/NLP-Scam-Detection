@@ -1,0 +1,7 @@
+model,cosine_cutoff,scams_with_close_neighbour,recall_close,scams_without,recall_without
+TF-IDF + LR,0.6,83,1.0,67,0.8209
+LSTM (final_model.pt),0.6,83,0.988,67,0.8209
+TF-IDF + LR,0.8,68,1.0,82,0.8537
+LSTM (final_model.pt),0.8,68,1.0,82,0.8415
+TF-IDF + LR,0.9,37,1.0,113,0.8938
+LSTM (final_model.pt),0.9,37,1.0,113,0.885

@@ -1,0 +1,7 @@
+model,recall,false_alarm_rate,scam_share,expected_precision
+TF-IDF + LR,0.92,0.0041,0.171,0.979
+TF-IDF + LR,0.92,0.0041,0.05,0.921
+TF-IDF + LR,0.92,0.0041,0.01,0.692
+LSTM (final_model.pt),0.9133,0.0041,0.171,0.979
+LSTM (final_model.pt),0.9133,0.0041,0.05,0.921
+LSTM (final_model.pt),0.9133,0.0041,0.01,0.69
