@@ -195,8 +195,25 @@ Libraries: PyTorch, scikit-learn, pandas, NumPy, SciPy, matplotlib, seaborn (ver
 
 ## Team
 
-- Deborah MATEYA: main notebook, evaluation and baseline code (`src/evaluation`, `src/models`), Smishtank external test.
-- Joyce SEBEYA: exploratory data analysis (`notebooks/01_eda_mendeley.ipynb`), command-line demo (`app/demo.py`).
-- Aryan CHRISTOPHER: literature comparison, code review of the pull requests.
+Roles below follow the Git history and the pull requests (one branch per task, merged through pull requests).
+
+- **Joyce SEBEYA**
+  - Project set-up: `requirements.txt`, tracking of the raw dataset, `.gitignore`.
+  - Data pipeline: cleaning and stratified split (`src/data/clean.py`, `src/data/split.py`) with tests.
+  - First version of the end-to-end notebook (`notebooks/00_full_project.ipynb`: cleaning, EDA, baseline, LSTM/BiLSTM, evaluation).
+  - Exploratory data analysis (`notebooks/01_eda_mendeley.ipynb`).
+  - Reusable network code with tests: `src/data/encode.py`, `src/models/rnn.py`, `src/models/predict.py`.
+  - Demos: command-line (`app/demo.py`) and web (`app/web_demo.py`, `src/models/explain.py`, `src/models/evidence.py`).
+  - Complementary analyses (`src/analysis/extra_analyses.py`, tables in `reports/`) and README completion.
+- **Deborah MATEYA**
+  - Repository structure (initial commit).
+  - Evaluation code (`src/evaluation/metrics.py`) and baseline TF-IDF + Logistic Regression (`src/models/baseline.py`), with tests.
+  - Smishtank external test (notebook part 11.2).
+  - Updates of the main notebook (results, conclusions, comparison texts) and of the README.
+- **Aryan CHRISTOPHER**
+  - Literature comparison: notebook part 15 (reproduction of the protocol of Mahmud et al., comparison table, secondary 3-class task vs Munoz & Islam), `reports/comparison_literature.csv`, README references.
+  - Improvements of the full notebook (`notebooks/00_full_project.ipynb`): added and updated part 15 and the conclusions (part 16), added figures and result tables in `reports/`, updated the notebook introduction and part 10.
+  - Effect of duplicates on the scores (part 15.2.1) and check of the balanced test set of Mahmud et al. (part 15.5.1).
+  - Code review of the pull requests.
 
 Work was done on one branch per task, merged through pull requests.
