@@ -1,0 +1,3 @@
+model,inference_seconds_for_test_set,messages,size_kb,parameters,interpretability
+TF-IDF + LR,0.017,875,316,10771,"high: one weight per word, readable"
+LSTM (final_model.pt),0.043,875,1659,407361,low: needs an explanation method

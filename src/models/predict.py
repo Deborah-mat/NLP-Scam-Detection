@@ -27,3 +27,10 @@ def predict(text, model, vocab, threshold, max_len):
         logit = model(torch.tensor([ids]), torch.tensor([length]))
     probability = float(torch.sigmoid(logit).item())
     return ("SCAM" if probability >= threshold else "legit"), probability
+
+
+def scam_logit(text, model, vocab, max_len):
+    # Raw score before the sigmoid (log-odds of scam). Unlike the probability, it does not get stuck near 1.
+    ids, length = encode_text(text, vocab, max_len)
+    with torch.no_grad():
+        return float(model(torch.tensor([ids]), torch.tensor([length])).item())

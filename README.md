@@ -28,11 +28,13 @@ NLP-Scam-Detection/
 │   ├── 00_full_project.ipynb # the whole project, executed with outputs
 │   └── 01_eda_mendeley.ipynb # exploratory data analysis of the Mendeley dataset
 ├── app/
-│   └── demo.py               # command-line demo (loads models/final_model.pt)
+│   ├── demo.py               # command-line demo (loads models/final_model.pt)
+│   └── web_demo.py           # web demo (Streamlit): verdict, reasons, processing steps, results
 ├── src/
 │   ├── data/                 # clean.py, split.py, encode.py (tokenizer, vocabulary, encoding)
+│   ├── analysis/             # extra_analyses.py (confusion matrix, cost, prevalence, near-duplicates, char SVM)
 │   ├── evaluation/           # metrics.py (precision, recall, F1, PR-AUC)
-│   └── models/               # baseline.py (TF-IDF + LR), rnn.py (LSTM / BiLSTM + training), predict.py (demo)
+│   └── models/               # baseline.py (TF-IDF + LR), rnn.py (LSTM / BiLSTM + training), predict.py, explain.py and evidence.py (demo)
 ├── tests/                    # pytest tests for src/data, src/evaluation, src/models
 └── reports/
     ├── figures/              # figures saved by the notebook (nb_01 ... nb_05)
@@ -74,6 +76,20 @@ pip install -r requirements.txt
   python app/demo.py "You have won a prize, call 09061701461 now"
   python app/demo.py                            # interactive mode
   ```
+- **Web demo** (same model, nicer interface; needs `models/final_model.pt`):
+  ```bash
+  pip install -r requirements-demo.txt
+  streamlit run app/web_demo.py
+  ```
+  Pages: *Accueil* (analyse an SMS, risk level, reasons backed by numbers, advice), *Analyse détaillée* (every processing step from
+  cleaning to prediction, word-by-word table, scores of the three models), *Historique*, *Performances* (results tables of the test set)
+  and *Paramètres* (model and limits). The risk level comes from the agreement of three models: the network, TF-IDF + Logistic
+  Regression and a character n-gram SVM. The two classical models are retrained in a few seconds from `data/processed/`
+  (created automatically if missing). The interface is in French; the model reads English SMS.
+- **Complementary analyses** (writes the tables below to `reports/`):
+  ```bash
+  python -m src.analysis.extra_analyses
+  ```
 - **Exploratory analysis**: open `notebooks/01_eda_mendeley.ipynb`.
 
 The notebook trains and evaluates the networks (parts 6-8). `src/models/rnn.py` and `src/data/encode.py` hold the same
@@ -81,6 +97,25 @@ model, training loop and tokenizer as reusable code, used by the demo and covere
 Run the two data scripts before `python -m pytest` (some tests read `data/processed/`).
 
 Random seeds are fixed in the notebook (part 0.2) so the results can be reproduced.
+
+## How a detection is justified (web demo)
+
+The web demo does not only give a verdict: for every message it builds an evidence file (`src/models/evidence.py`). Each statement is a
+frequency measured on the **train** messages only (never on the test set) and uses a method from the literature:
+
+| Element | Method | Reference |
+|---|---|---|
+| Cues: link, phone number, e-mail, money amount, capitals, length | Content-based analysis of SMS | [1], [4] |
+| Weight of evidence in bits (likelihood ratio, with a +0.5 correction) | Likelihood ratio, as added up by Naive Bayes spam filters | [8], [9] |
+| Strength labels (weak / moderate / strong / very strong) | Jeffreys scale for Bayes factors (x3, x20, x150) | [10], [11] |
+| Discriminating words and their z-score | Weighted log-odds ratio, informative Dirichlet prior (alpha0 = 500), z >= 1.96 and at least x2 | [5] |
+| Exact decomposition of the TF-IDF + LR score | Linear model = its own explanation (LIME approximates it for other models) | [6] |
+| Urgency, reward, authority, threat, call to action | Persuasion principles applied to phishing | [7], [12] |
+| Nearest training messages, out-of-domain warnings | Explanation by example | - |
+
+Limits stated in the interface: the word lists of the persuasion categories are written by the team (their real frequency is measured),
+the cues are correlated so their bits are used to compare the two sides and are not turned into a probability, and the recurrent network
+itself is not opened (the explanation describes the data and a linear model that reads the same cues).
 
 ## Main results (binary task, test set, mean ± std over 5 seeds)
 
@@ -96,6 +131,30 @@ and the comparison with the literature in `reports/comparison_literature.csv` an
 The effect of the duplicates on the scores (about 0.015-0.02 of F1) is measured in part 15.2.1:
 `reports/results_reproduction_no_duplicates.csv`.
 
+## Complementary analyses (test set, 875 messages, 150 scams)
+
+Produced by `python -m src.analysis.extra_analyses`; nothing here was used to choose a model or a threshold.
+The network row is the single model saved in `models/final_model.pt` (one run), not the 5-seed average of the table above,
+so it can differ slightly from it and from one machine to another.
+
+| Model | FP | FN | F1 scam | macro-F1 | PR-AUC |
+|---|---|---|---|---|---|
+| TF-IDF + LR | 3 | 12 | 0.949 | 0.969 | 0.990 |
+| LSTM (saved model) | 3 | 13 | 0.945 | 0.967 | 0.992 |
+| Character n-grams TF-IDF + linear SVM | 1 | 3 | 0.987 | 0.992 | 0.997 |
+
+* **A stronger classical baseline.** The character n-gram SVM (C chosen on validation) makes 3 missed scams against 12 and 13;
+  an exact McNemar test gives p = 0.001 against TF-IDF + LR and p = 0.0005 against the LSTM (`results_char_svm_mcnemar.csv`).
+  On this dataset, the recurrent networks do not beat a well-chosen classical model. One split and one run: we report it as a
+  result, not as a general rule.
+* **Cost** (`results_cost.csv`): scoring the 875 test messages takes about 0.01 s (TF-IDF + LR) and 0.04 s (LSTM);
+  model size is about 0.3 MB against 1.6 MB; the baseline weights are directly readable, the network needs an explanation method.
+* **Rarer scams** (`results_prevalence.csv`): with the same recall and false-alarm rate, the expected precision is 0.98 at 17 % scams
+  (the dataset), 0.92 at 5 % and about 0.69 at 1 %. A precision of 0.98 does not carry over to real traffic.
+* **Near-duplicates** (`results_near_duplicates.csv`): scams whose closest training message has a TF-IDF cosine similarity of at
+  least 0.8 are all detected (68 scams, recall 1.00), against about 0.85 for the 82 scams without a close neighbour.
+  The recall measured on this dataset is therefore optimistic for new kinds of scams.
+
 ## References
 
 Literature and data used in this project (also cited in the notebook, part 15):
@@ -110,6 +169,23 @@ Literature and data used in this project (also cited in the notebook, part 15):
 3. M. L. Munoz, M. F. Islam (2025). *Deep Learning Approaches for Multi-Class Classification of Phishing Text Messages*.
    Journal of Cybersecurity and Privacy 5(4):102. https://doi.org/10.3390/jcp5040102
    (used for the 3-class task, part 15.4)
+
+Literature used to justify the detections (part "How a detection is justified"):
+
+4. T. A. Almeida, J. M. Gomez Hidalgo, A. Yamakami (2011). *Contributions to the study of SMS spam filtering: new collection and results*.
+   ACM Symposium on Document Engineering (DocEng 2011), pp. 259-262.
+5. B. L. Monroe, M. P. Colaresi, K. M. Quinn (2008). *Fightin' Words: Lexical Feature Selection and Evaluation for Identifying the
+   Content of Political Conflict*. Political Analysis 16(4):372-403.
+6. M. T. Ribeiro, S. Singh, C. Guestrin (2016). *"Why Should I Trust You?": Explaining the Predictions of Any Classifier*. KDD 2016.
+7. R. B. Cialdini (2009). *Influence: Science and Practice* (5th ed.). Pearson. Applied to phishing e-mails by
+   M. Akbar (2014), analysis of the persuasion principles in 207 phishing e-mails (University of Twente; check the exact title and author initial before the defence).
+8. I. J. Good (1950). *Probability and the Weighing of Evidence*. Griffin.
+9. M. Sahami, S. Dumais, D. Heckerman, E. Horvitz (1998). *A Bayesian approach to filtering junk e-mail*. AAAI-98 Workshop on Learning for
+   Text Categorization.
+10. H. Jeffreys (1961). *Theory of Probability* (3rd ed.). Oxford University Press.
+11. R. E. Kass, A. E. Raftery (1995). *Bayes factors*. Journal of the American Statistical Association 90(430):773-795.
+12. E. Ferreira, L. Coventry, G. Lenzini (2015). *Principles of persuasion in social engineering and their use in phishing*.
+    HAS 2015, Springer LNCS 9190.
 
 Libraries: PyTorch, scikit-learn, pandas, NumPy, SciPy, matplotlib, seaborn (versions in `requirements.txt`).
 
